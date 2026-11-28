@@ -34,6 +34,7 @@
     '<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>' +
     '<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>' +
     '<symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>' +
+    '<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>' +
     '<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>' +
     '</defs></svg>';
 
@@ -224,9 +225,11 @@
 
   function certs(st) {
     var cards = st.certs.map(function (c, i) {
-      var cl = safeUrl(c.link);
-      return '<article class="card cert"><div class="top"><span class="org">' + esc(c.org) + '</span>' + ic('award') + '</div><h3>' + esc(c.title) + '</h3>' +
-        (cl ? '<a class="plink" href="' + esc(cl) + '" target="_blank" rel="noopener noreferrer">View certificate ' + ic('ext') + '</a>' : '') +
+      var cl = safeUrl(c.link), cf = okSrc(c.file) ? c.file : '', view = '';
+      if (cf && /^papers\//.test(cf)) view = '<a class="plink" href="' + esc(res(cf)) + '" target="_blank" rel="noopener noreferrer">' + ic('link') + ' View certificate</a>';
+      else if (cf) view = '<button type="button" class="plink pbtn" data-act="cert-view" data-i="' + i + '">' + ic('link') + ' View certificate</button>';
+      else if (cl) view = '<a class="plink" href="' + esc(cl) + '" target="_blank" rel="noopener noreferrer">' + ic('link') + ' View certificate</a>';
+      return '<article class="card cert"><div class="top"><span class="org">' + esc(c.org) + '</span>' + ic('award') + '</div><h3>' + esc(c.title) + '</h3>' + view +
         E('<div class="etools"><button type="button" class="ebtn" data-act="edit-cert" data-i="' + i + '">' + ic('pencil') + ' Edit</button><button type="button" class="ebtn danger" data-act="rm-cert" data-i="' + i + '">Remove</button></div>') + '</article>';
     }).join('');
     return '<section id="certifications" class="tight"><div class="wrap">' + head('Certifications', 'Learning beyond the syllabus.') +
@@ -440,7 +443,7 @@
     fields.forEach(function (f) {
       var id = 'f-' + f.k, half = f.half ? ' half' : '';
       if (f.type === 'checkbox') h += '<label class="fcheck"><input type="checkbox" name="' + f.k + '"' + (f.value ? ' checked' : '') + '><span>' + esc(f.label) + '</span></label>';
-      else if (f.type === 'image' || f.type === 'pdf') { files[f.k] = f.value || ''; h += '<div class="field"><span class="fl">' + esc(f.label) + '</span><div class="imgf" data-k="' + f.k + '" data-t="' + f.type + '"><span class="prev"></span><button type="button" class="ebtn" data-m="pick">' + (f.type === 'pdf' ? 'Choose PDF' : 'Choose photo') + '</button><button type="button" class="ebtn danger" data-m="clear">Remove</button><input type="file" accept="' + (f.type === 'pdf' ? 'application/pdf' : 'image/*') + '" hidden></div></div>'; }
+      else if (f.type === 'image' || f.type === 'pdf' || f.type === 'doc') { files[f.k] = f.value || ''; h += '<div class="field"><span class="fl">' + esc(f.label) + '</span><div class="imgf" data-k="' + f.k + '" data-t="' + f.type + '"><span class="prev"></span><button type="button" class="ebtn" data-m="pick">' + (f.type === 'pdf' ? 'Choose PDF' : f.type === 'doc' ? 'Upload image or PDF' : 'Choose photo') + '</button><button type="button" class="ebtn danger" data-m="clear">Remove</button><input type="file" accept="' + (f.type === 'pdf' ? 'application/pdf' : f.type === 'doc' ? 'image/*,application/pdf' : 'image/*') + '" hidden></div></div>'; }
       else if (f.type === 'textarea') h += '<label class="field' + half + '" for="' + id + '"><span class="fl">' + esc(f.label) + '</span><textarea id="' + id + '" name="' + f.k + '" rows="' + (f.rows || 4) + '" placeholder="' + esc(f.ph || '') + '">' + esc(f.value || '') + '</textarea></label>';
       else h += '<label class="field' + half + '" for="' + id + '"><span class="fl">' + esc(f.label) + '</span><input id="' + id + '" name="' + f.k + '" type="' + (f.pw ? 'password' : 'text') + '"' + (f.num ? ' inputmode="numeric" maxlength="5" pattern="[0-9]*"' : '') + ' value="' + esc(f.value || '') + '" placeholder="' + esc(f.ph || '') + '" autocomplete="' + (f.pw ? 'new-password' : 'off') + '" spellcheck="false"></label>';
     });
@@ -451,7 +454,8 @@
     function showErr(m) { err.textContent = m || ''; err.hidden = !m; }
     function setPrev(k) {
       var box = ov.querySelector('.imgf[data-k="' + k + '"]'), pv = box.querySelector('.prev'), t = box.getAttribute('data-t'), v = files[k];
-      if (t === 'image') pv.innerHTML = okSrc(v) ? '<img src="' + esc(res(v)) + '" alt="">' : 'No photo';
+      if (t === 'image' || (t === 'doc' && okSrc(v) && !/^papers\//.test(v))) pv.innerHTML = okSrc(v) ? '<img src="' + esc(res(v)) + '" alt="">' : 'No photo';
+      else if (t === 'doc') pv.textContent = v ? 'PDF added' : 'No file';
       else pv.textContent = v ? 'PDF added' : 'No PDF';
     }
     Object.keys(files).forEach(setPrev);
@@ -467,7 +471,7 @@
       var inp = e.target; if (!inp.matches('input[type=file]')) return;
       var box = inp.parentNode, k = box.getAttribute('data-k'), t = box.getAttribute('data-t'), f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
       up++; ok.disabled = true; showErr(''); box.querySelector('.prev').textContent = 'Working…';
-      try { files[k] = t === 'pdf' ? await addPdf(f) : await addImage(f, cfg.maxDim); } catch (x) { showErr(x.message || 'That file could not be added.'); }
+      try { files[k] = (t === 'pdf' || (t === 'doc' && f.type === 'application/pdf')) ? await addPdf(f) : await addImage(f, cfg.maxDim); } catch (x) { showErr(x.message || 'That file could not be added.'); }
       up--; if (!up) ok.disabled = false; setPrev(k);
     });
     form.addEventListener('submit', async function (ev) {
@@ -477,7 +481,7 @@
       for (var i = 0; i < fields.length; i++) {
         var f = fields[i], el = form.elements[f.k];
         if (f.type === 'checkbox') v[f.k] = !!el.checked;
-        else if (f.type === 'image' || f.type === 'pdf') v[f.k] = files[f.k] || '';
+        else if (f.type === 'image' || f.type === 'pdf' || f.type === 'doc') v[f.k] = files[f.k] || '';
         else v[f.k] = (el.value || '').trim();
         if (f.required && !v[f.k]) { showErr(f.label + ' is required.'); if (el && el.focus) el.focus(); return; }
       }
@@ -589,13 +593,14 @@
     });
   }
   function certForm(i) {
-    var c = i >= 0 ? D.certs[i] : { org: '', title: '', link: '' };
+    var c = i >= 0 ? D.certs[i] : { org: '', title: '', link: '', file: '' };
     modal({
-      title: i >= 0 ? 'Edit certification' : 'Add certification',
+      title: i >= 0 ? 'Edit certification' : 'Add certification', maxDim: 1800,
       fields: [
         { k: 'org', label: 'Issued by', value: c.org, required: 1, ph: 'NPTEL' },
         { k: 'title', label: 'Certification name', value: c.title, required: 1 },
-        { k: 'link', label: 'Credential link (to view the certificate)', value: c.link, ph: 'https://...' }
+        { k: 'file', label: 'Certificate file (image or PDF)', type: 'doc', value: c.file },
+        { k: 'link', label: 'Or a link to the certificate (used if no file is uploaded)', value: c.link, ph: 'https://...' }
       ],
       onSubmit: function (v) {
         var link = v.link ? safeUrl(v.link) : '';
@@ -801,6 +806,7 @@
       }
       case 'lightbox': openLight(i, pj); break;
       case 'admin': openAccess(); break;
+      case 'cert-view': { var cc = cur().certs[i]; if (cc && okSrc(cc.file)) { lightSet = [{ src: cc.file, cap: cc.title }]; openLight(undefined, 0); } break; }
       case 'cancel': if (dirty) confirmBox('Your unsaved changes will be discarded.', 'Discard changes', exitEdit); else exitEdit(); break;
       case 'connect': connectForm(); break;
       case 'save': save(); break;
