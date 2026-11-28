@@ -1,0 +1,39 @@
+{
+  "v": 2,
+  "profile": {
+    "name": "Sandhiya J",
+    "role": "MCA Student, St. Joseph's College",
+    "short": "MCA Student",
+    "college": "St. Joseph's",
+    "photo": "",
+    "about": "I'm Sandhiya, a Master of Computer Applications student at St. Joseph's College (Autonomous), Tiruchirappalli, after completing my BCA at Holy Cross College (Autonomous).\n\nI like turning ideas into working software. I build web pages with HTML, CSS and JavaScript, store data in MySQL, and I'm learning the MERN stack. Alongside my studies I have published a research paper and served as an external examiner for Bharathidasan University's SUITS exam."
+  },
+  "contact": {
+    "email": "abaehk@gmail.com",
+    "phone": "00000000000",
+    "location": "Tiruchirappalli, Tamil Nadu, India"
+  },
+  "edu": [
+    { "degree": "Master of Computer Applications (MCA)", "short": "MCA", "school": "St. Joseph's College (Autonomous), Tiruchirappalli", "from": "2025", "to": "2027", "cgpa": "8.3", "note": "up to 2nd semester", "now": true },
+    { "degree": "Bachelor of Computer Applications (BCA)", "short": "BCA", "school": "Holy Cross College (Autonomous), Tiruchirappalli", "from": "2022", "to": "2025", "cgpa": "7.4", "note": "", "now": false },
+    { "degree": "Higher Secondary Certificate (HSC)", "short": "HSC", "school": "Montfort Matric. Hr. Sec. School, Manjampatty", "from": "2021", "to": "2022", "cgpa": "7.7", "note": "", "now": false }
+  ],
+  "skills": [
+    { "title": "Front end", "desc": "Structure, style and behaviour for the web.", "icon": "code", "badge": "", "chips": ["HTML", "CSS", "JS"] },
+    { "title": "Database", "desc": "Storing and querying data with SQL.", "icon": "db", "badge": "", "chips": ["MySQL"] },
+    { "title": "Full stack", "desc": "Getting started with the MERN stack.", "icon": "layers", "badge": "Basics", "label": "MERN", "tiles": [["M", "MongoDB"], ["E", "Express"], ["R", "React"], ["N", "Node.js"]] }
+  ],
+  "certs": [
+    { "org": "NPTEL", "title": "Soft Skill Development" },
+    { "org": "NPTEL", "title": "Design Thinking, a primer" },
+    { "org": "HCL", "title": "Data Analysis and Visualization" }
+  ],
+  "publications": [],
+  "examiner": {
+    "title": "External examiner, SUITS exam",
+    "text": "Invited by Bharathidasan University to examine students as an external examiner.",
+    "photos": []
+  },
+  "langs": ["English", "Tamil"],
+  "projects": []
+}
