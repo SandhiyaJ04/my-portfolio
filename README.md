@@ -10,7 +10,7 @@ Static site: `index.html`, `style.css`, `script.js`, `content.json` (all your te
 
 ## Editing later
 1. Create a token: GitHub **Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**. Pick only your portfolio repository, set **Contents: Read and write**, and copy the token.
-2. Open your live site, scroll to the footer and click the (c) symbol 5 times quickly.
+2. Open your live site, scroll to the footer and click **Admin** in the top-right corner (or click the (c) in the footer 5 times).
 3. First time: choose a username and a 5-digit password, enter `owner/repo`, branch `main` and paste the token. This writes `auth.json` to your repository.
 4. Edit anything, press **Publish to GitHub**. The site updates in about a minute.
 5. On another device, log in with the same username and password and paste the token again.

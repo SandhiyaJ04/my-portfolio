@@ -468,3 +468,10 @@ body.editing footer { padding-bottom: 8rem; }
 .slot b { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
 .slot span { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
 .paras p { margin: 0; }
+
+/* admin button (top right) */
+.adminbtn { display: inline-flex; align-items: center; gap: 0.4rem; height: 40px; padding: 0 0.95rem; border-radius: 999px; border: 1px solid var(--glass-line); background: transparent; color: var(--ink); font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; }
+.adminbtn:hover { background: var(--accent-soft); border-color: var(--accent); }
+.adminbtn .ic { width: 1.05rem; height: 1.05rem; }
+.cert .plink { margin-top: 0; }
+@media (max-width: 520px) { .adminbtn span { display: none; } .adminbtn { width: 40px; padding: 0; justify-content: center; } }

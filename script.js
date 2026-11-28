@@ -8,7 +8,7 @@
 
   var NAV = [
     ['about', 'About', 'user'], ['education', 'Education', 'cap'], ['publications', 'Papers', 'book'],
-    ['skills', 'Skills', 'code'], ['certifications', 'Certificates', 'award'], ['more', 'Recognition', 'shield'],
+    ['skills', 'Skills', 'code'], ['certifications', 'Certificates', 'award'], ['more', 'Beyond', 'shield'],
     ['work', 'Projects', 'folder'], ['contact', 'Contact', 'mail']
   ];
   var DEFAULT_STATUS = '<b>Editor open.</b> Change anything, then publish.';
@@ -34,12 +34,13 @@
     '<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>' +
     '<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></symbol>' +
     '<symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>' +
+    '<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>' +
     '</defs></svg>';
 
   var app = document.getElementById('app');
   var S = null, D = null, editing = false, dirty = false, session = null;
   var pending = {}, preview = {}, busy = 0;
-  var modalEl = null, lightEl = null, lightIdx = 0, menuOpen = false, activeId = '';
+  var photoTarget = 0, modalEl = null, lightEl = null, lightIdx = 0, menuOpen = false, activeId = '';
   var photoIn = document.createElement('input');
   photoIn.type = 'file'; photoIn.accept = 'image/*'; photoIn.multiple = true; photoIn.hidden = true;
   document.body.appendChild(photoIn);
@@ -64,9 +65,14 @@
   function chunk(a, n) { var r = []; for (var i = 0; i < a.length; i += n) r.push(a.slice(i, i + n)); return r; }
   function plural(n, one, many) { return n === 1 ? one : many; }
   function normalize(s) {
-    s = s || {}; s.profile = s.profile || {}; s.contact = s.contact || {}; s.examiner = s.examiner || {};
+    s = s || {}; s.profile = s.profile || {}; s.contact = s.contact || {};
     ['edu', 'skills', 'certs', 'langs', 'projects', 'publications'].forEach(function (k) { if (!Array.isArray(s[k])) s[k] = []; });
-    if (!Array.isArray(s.examiner.photos)) s.examiner.photos = [];
+    if (!Array.isArray(s.beyond)) {
+      var ex = s.examiner;
+      s.beyond = ex && ex.title ? [{ title: ex.title, text: ex.text || '', photos: (ex.photos || []).map(function (p) { return { src: p.src || p.id || '', cap: p.cap || '' }; }) }] : [];
+    }
+    delete s.examiner;
+    s.beyond.forEach(function (b) { if (!Array.isArray(b.photos)) b.photos = []; });
     return s;
   }
   function stackNames(st) {
@@ -95,8 +101,8 @@
       '<nav class="nav" id="nav" aria-label="Sections">' + links + '</nav>' +
       '<div class="tools">' +
       '<button type="button" class="ibtn theme" data-act="theme" aria-label="Switch light or dark theme"><svg class="ic moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="ic sun" aria-hidden="true"><use href="#i-sun"/></svg></button>' +
-      (editing ? '<span class="editchip">' + ic('pencil') + '<span>Editing</span></span>' : '') +
       '<a class="btn sm cta" href="#contact">Let’s talk</a>' +
+      (editing ? '<span class="editchip">' + ic('pencil') + '<span>Editing</span></span>' : '<button type="button" class="adminbtn" data-act="admin" aria-label="Admin login">' + ic('lock') + '<span>Admin</span></button>') +
       '<button type="button" class="ibtn menu-btn" data-act="menu" aria-expanded="' + menuOpen + '" aria-label="Menu">' + ic('menu') + '</button>' +
       '</div><div class="menu' + (menuOpen ? ' open' : '') + '" id="menu">' + menu + '</div></div></div></header>';
   }
@@ -218,7 +224,9 @@
 
   function certs(st) {
     var cards = st.certs.map(function (c, i) {
+      var cl = safeUrl(c.link);
       return '<article class="card cert"><div class="top"><span class="org">' + esc(c.org) + '</span>' + ic('award') + '</div><h3>' + esc(c.title) + '</h3>' +
+        (cl ? '<a class="plink" href="' + esc(cl) + '" target="_blank" rel="noopener noreferrer">View certificate ' + ic('ext') + '</a>' : '') +
         E('<div class="etools"><button type="button" class="ebtn" data-act="edit-cert" data-i="' + i + '">' + ic('pencil') + ' Edit</button><button type="button" class="ebtn danger" data-act="rm-cert" data-i="' + i + '">Remove</button></div>') + '</article>';
     }).join('');
     return '<section id="certifications" class="tight"><div class="wrap">' + head('Certifications', 'Learning beyond the syllabus.') +
@@ -226,20 +234,21 @@
   }
 
   function more(st) {
-    var ex = st.examiner;
-    var photos = ex.photos.map(function (p, i) {
-      if (!okSrc(p.src)) return '';
-      return '<div class="phw"><button type="button" class="ph" data-act="lightbox" data-i="' + i + '"><img src="' + esc(res(p.src)) + '" alt="' + esc(p.cap || 'Photo from external examiner duty') + '" loading="lazy">' + (p.cap ? '<span class="cap">' + esc(p.cap) + '</span>' : '') + '</button>' +
-        E('<div class="phtools"><button type="button" class="mini" data-act="cap-photo" data-i="' + i + '">Caption</button><button type="button" class="mini danger" data-act="rm-photo" data-i="' + i + '" aria-label="Remove photo">×</button></div>') + '</div>';
+    var items = st.beyond.map(function (b, bi) {
+      var photos = b.photos.map(function (p, pi) {
+        if (!okSrc(p.src)) return '';
+        return '<div class="phw"><button type="button" class="ph" data-act="lightbox" data-i="' + bi + '" data-p="' + pi + '"><img src="' + esc(res(p.src)) + '" alt="' + esc(p.cap || b.title) + '" loading="lazy">' + (p.cap ? '<span class="cap">' + esc(p.cap) + '</span>' : '') + '</button>' +
+          E('<div class="phtools"><button type="button" class="mini" data-act="cap-photo" data-i="' + bi + '" data-p="' + pi + '">Caption</button><button type="button" class="mini danger" data-act="rm-photo" data-i="' + bi + '" data-p="' + pi + '" aria-label="Remove photo">×</button></div>') + '</div>';
+      }).join('');
+      var gal = (photos || editing) ? '<div class="gal">' + photos + E('<button type="button" class="addtile ph" data-act="add-photos" data-i="' + bi + '">' + ic('plus') + ' Add photos</button>') + '</div>' : '';
+      return '<article class="card feature"><div class="ftop"><span class="icon-tile">' + ic('shield') + '</span><div><h3>' + esc(b.title) + '</h3>' + (b.text ? '<p>' + esc(b.text) + '</p>' : '') + '</div></div>' + gal +
+        E('<div class="etools"><button type="button" class="ebtn" data-act="edit-beyond" data-i="' + bi + '">' + ic('pencil') + ' Edit text</button><button type="button" class="ebtn danger" data-act="rm-beyond" data-i="' + bi + '">Remove</button></div>') + '</article>';
     }).join('');
-    var gal = (photos || editing) ? '<div class="gal">' + photos + E('<button type="button" class="addtile ph" data-act="add-photos">' + ic('plus') + ' Add photos</button>') + '</div>' : '';
     var langs = st.langs.map(function (l, i) {
       return '<span class="lang"><i></i>' + esc(l) + E('<button type="button" class="x" data-act="rm-lang" data-i="' + i + '" aria-label="Remove ' + esc(l) + '">×</button>') + '</span>';
     }).join('');
-    return '<section id="more" class="tight"><div class="wrap">' + head('Recognition', 'Beyond the classroom.') +
-      '<div class="more-grid">' +
-      '<article class="card feature"><div class="ftop"><span class="icon-tile">' + ic('shield') + '</span><div><h3>' + esc(ex.title) + '</h3><p>' + esc(ex.text) + '</p></div></div>' + gal +
-      E('<div class="etools"><button type="button" class="ebtn" data-act="edit-examiner">' + ic('pencil') + ' Edit text</button></div>') + '</article>' +
+    return '<section id="more" class="tight"><div class="wrap">' + head('Activities', 'Beyond the classroom.') +
+      '<div class="more-grid">' + items + E('<button type="button" class="addtile" data-act="add-beyond">' + ic('plus') + ' Add an activity or achievement</button>') +
       '<article class="card langs"><div class="lang-head"><span class="icon-tile">' + ic('globe') + '</span><h3>Languages</h3></div><div class="lang-row">' + langs + E('<button type="button" class="chip add" data-act="add-lang">+ Add language</button>') + '</div></article>' +
       '</div></div></section>';
   }
@@ -482,27 +491,34 @@
 
   /* ---------------- lightbox ---------------- */
   function closeLight() { if (lightEl) { lightEl.remove(); lightEl = null; document.body.style.overflow = ''; } }
-  function openLight(i) {
-    var ph = cur().examiner.photos.filter(function (p) { return okSrc(p.src); }); if (!ph.length) return;
-    lightIdx = (i + ph.length) % ph.length;
-    var p = ph[lightIdx];
+  var lightSet = [];
+  function openLight(bi, pi) {
+    if (bi !== undefined) {
+      var item = cur().beyond[bi]; if (!item) return;
+      lightSet = item.photos.filter(function (p) { return okSrc(p.src); });
+      var real = 0; for (var k = 0; k < pi; k++) if (okSrc(item.photos[k].src)) real++;
+      pi = real;
+    }
+    if (!lightSet.length) return;
+    lightIdx = (pi + lightSet.length) % lightSet.length;
+    var p = lightSet[lightIdx];
     if (!lightEl) {
       lightEl = document.createElement('div'); lightEl.className = 'light'; lightEl.setAttribute('role', 'dialog'); lightEl.setAttribute('aria-modal', 'true'); lightEl.setAttribute('aria-label', 'Photo viewer');
       lightEl.innerHTML = '<button type="button" class="lbtn close" data-l="close" aria-label="Close">×</button><button type="button" class="lbtn prev" data-l="prev" aria-label="Previous photo">‹</button><figure><img alt=""><figcaption></figcaption></figure><button type="button" class="lbtn next" data-l="next" aria-label="Next photo">›</button>';
       lightEl.addEventListener('click', function (e) {
         var t = e.target.closest('[data-l]'), a = t && t.getAttribute('data-l');
-        if (a === 'prev') openLight(lightIdx - 1); else if (a === 'next') openLight(lightIdx + 1); else if (a === 'close' || e.target === lightEl) closeLight();
+        if (a === 'prev') openLight(undefined, lightIdx - 1); else if (a === 'next') openLight(undefined, lightIdx + 1); else if (a === 'close' || e.target === lightEl) closeLight();
       });
       document.body.appendChild(lightEl); document.body.style.overflow = 'hidden';
     }
-    lightEl.querySelector('img').src = res(p.src); lightEl.querySelector('img').alt = p.cap || 'Photo from external examiner duty';
+    lightEl.querySelector('img').src = res(p.src); lightEl.querySelector('img').alt = p.cap || 'Photo';
     lightEl.querySelector('figcaption').textContent = p.cap || '';
-    var multi = ph.length > 1; lightEl.querySelector('.prev').hidden = !multi; lightEl.querySelector('.next').hidden = !multi;
+    var multi = lightSet.length > 1; lightEl.querySelector('.prev').hidden = !multi; lightEl.querySelector('.next').hidden = !multi;
   }
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { if (modalEl) closeModal(); else if (lightEl) closeLight(); else if (menuOpen) { menuOpen = false; render(); } }
-    else if (lightEl && e.key === 'ArrowLeft') openLight(lightIdx - 1);
-    else if (lightEl && e.key === 'ArrowRight') openLight(lightIdx + 1);
+    else if (lightEl && e.key === 'ArrowLeft') openLight(undefined, lightIdx - 1);
+    else if (lightEl && e.key === 'ArrowRight') openLight(undefined, lightIdx + 1);
   });
 
   /* ---------------- edit forms ---------------- */
@@ -573,25 +589,38 @@
     });
   }
   function certForm(i) {
-    var c = i >= 0 ? D.certs[i] : { org: '', title: '' };
+    var c = i >= 0 ? D.certs[i] : { org: '', title: '', link: '' };
     modal({
       title: i >= 0 ? 'Edit certification' : 'Add certification',
-      fields: [{ k: 'org', label: 'Issued by', value: c.org, required: 1, ph: 'NPTEL' }, { k: 'title', label: 'Certification name', value: c.title, required: 1 }],
-      onSubmit: function (v) { if (i >= 0) D.certs[i] = v; else D.certs.push(v); commit(); }
+      fields: [
+        { k: 'org', label: 'Issued by', value: c.org, required: 1, ph: 'NPTEL' },
+        { k: 'title', label: 'Certification name', value: c.title, required: 1 },
+        { k: 'link', label: 'Credential link (to view the certificate)', value: c.link, ph: 'https://...' }
+      ],
+      onSubmit: function (v) {
+        var link = v.link ? safeUrl(v.link) : '';
+        if (v.link && !link) throw new Error('Enter a valid web address, like https://nptel.ac.in/noc/...');
+        v.link = link;
+        if (i >= 0) D.certs[i] = v; else D.certs.push(v);
+        commit();
+      }
     });
   }
-  function examinerForm() {
+  function beyondForm(i) {
+    var b = i >= 0 ? D.beyond[i] : { title: '', text: '', photos: [] };
     modal({
-      title: 'Edit examiner details',
-      fields: [{ k: 'title', label: 'Heading', value: D.examiner.title, required: 1 }, { k: 'text', label: 'Description', type: 'textarea', value: D.examiner.text }],
-      onSubmit: function (v) { D.examiner.title = v.title; D.examiner.text = v.text; commit(); }
+      title: i >= 0 ? 'Edit activity' : 'Add an activity or achievement',
+      note: i >= 0 ? '' : 'Save it first, then use Add photos on the card to upload pictures.',
+      fields: [{ k: 'title', label: 'Heading', value: b.title, required: 1, ph: 'External examiner, SUITS exam' }, { k: 'text', label: 'Description', type: 'textarea', value: b.text }],
+      onSubmit: function (v) { if (i >= 0) { b.title = v.title; b.text = v.text; } else D.beyond.push({ title: v.title, text: v.text, photos: [] }); commit(); }
     });
   }
-  function captionForm(i) {
+  function captionForm(bi, pi) {
+    var p = D.beyond[bi].photos[pi];
     modal({
       title: 'Photo caption',
-      fields: [{ k: 'cap', label: 'Caption (optional)', value: D.examiner.photos[i].cap || '', ph: 'Evaluating practical exams at the university' }],
-      onSubmit: function (v) { D.examiner.photos[i].cap = v.cap; commit(); }
+      fields: [{ k: 'cap', label: 'Caption (optional)', value: p.cap || '', ph: 'Evaluating practical exams at the university' }],
+      onSubmit: function (v) { p.cap = v.cap; commit(); }
     });
   }
   function langForm() {
@@ -758,7 +787,7 @@
     var a = e.target.closest('a[data-nav]');
     if (a && menuOpen) { menuOpen = false; var mn = document.getElementById('menu'); if (mn) mn.classList.remove('open'); var mb = app.querySelector('.menu-btn'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
     var t = e.target.closest('[data-act]'); if (!t) return;
-    var act = t.getAttribute('data-act'), i = parseInt(t.getAttribute('data-i'), 10), g = parseInt(t.getAttribute('data-g'), 10), c = parseInt(t.getAttribute('data-c'), 10);
+    var act = t.getAttribute('data-act'), i = parseInt(t.getAttribute('data-i'), 10), g = parseInt(t.getAttribute('data-g'), 10), c = parseInt(t.getAttribute('data-c'), 10), pj = parseInt(t.getAttribute('data-p'), 10);
     switch (act) {
       case 'theme': toggleTheme(); break;
       case 'menu': menuOpen = !menuOpen; document.getElementById('menu').classList.toggle('open', menuOpen); t.setAttribute('aria-expanded', String(menuOpen)); break;
@@ -770,10 +799,8 @@
           .then(function () { setTimeout(function () { t.textContent = label; }, 1600); });
         break;
       }
-      case 'lightbox': {
-        var ph = cur().examiner.photos, real = 0; for (var k = 0; k < i; k++) if (okSrc(ph[k].src)) real++;
-        openLight(real); break;
-      }
+      case 'lightbox': openLight(i, pj); break;
+      case 'admin': openAccess(); break;
       case 'cancel': if (dirty) confirmBox('Your unsaved changes will be discarded.', 'Discard changes', exitEdit); else exitEdit(); break;
       case 'connect': connectForm(); break;
       case 'save': save(); break;
@@ -792,10 +819,12 @@
       case 'add-cert': certForm(-1); break;
       case 'edit-cert': certForm(i); break;
       case 'rm-cert': D.certs.splice(i, 1); commit(); break;
-      case 'edit-examiner': examinerForm(); break;
-      case 'add-photos': photoIn.click(); break;
-      case 'cap-photo': captionForm(i); break;
-      case 'rm-photo': D.examiner.photos.splice(i, 1); commit(); break;
+      case 'add-beyond': beyondForm(-1); break;
+      case 'edit-beyond': beyondForm(i); break;
+      case 'rm-beyond': D.beyond.splice(i, 1); commit(); break;
+      case 'add-photos': photoTarget = i; photoIn.click(); break;
+      case 'cap-photo': captionForm(i, pj); break;
+      case 'rm-photo': D.beyond[i].photos.splice(pj, 1); commit(); break;
       case 'add-lang': langForm(); break;
       case 'rm-lang': D.langs.splice(i, 1); commit(); break;
       case 'add-project': projectForm(-1); break;
@@ -806,11 +835,12 @@
   });
   photoIn.addEventListener('change', async function () {
     var files = Array.prototype.slice.call(photoIn.files || []); photoIn.value = '';
-    if (!files.length || !editing) return;
+    var item = D && D.beyond[photoTarget];
+    if (!files.length || !editing || !item) return;
     busy++; var okN = 0, bad = '';
     for (var i = 0; i < files.length; i++) {
       setStatus('Adding photo ' + (i + 1) + ' of ' + files.length + '…');
-      try { var src = await addImage(files[i], 1600); D.examiner.photos.push({ src: src, cap: '' }); okN++; } catch (e) { bad = e.message; }
+      try { var src = await addImage(files[i], 1600); item.photos.push({ src: src, cap: '' }); okN++; } catch (e) { bad = e.message; }
     }
     busy--;
     if (okN) { dirty = true; render(); }
