@@ -282,7 +282,7 @@
   }
 
   function footer(st) {
-    return '<footer><div class="wrap"><span><span data-secret="1">©</span> ' + new Date().getFullYear() + ' ' + esc(st.profile.name) + '</span><span class="mono">Build Beyond Boundaries.</span></div></footer>';
+    return '<footer><div class="wrap"><span><span data-secret="1">©</span> ' + new Date().getFullYear() + ' ' + esc(st.profile.name) + '</span><span class="mono">Build Beyond Boundaries. \u00b7 <button type="button" class="flink" data-act="admin">Admin login</button></span></div></footer>';
   }
 
   function canPublish() { return !!(session && session.token); }
@@ -850,6 +850,8 @@
   /* ---------------- start ---------------- */
   fetch('content.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error('missing'); return r.json(); })
-    .then(function (j) { S = normalize(j); render(); })
+    .then(function (j) { S = normalize(j); render(); if (location.hash === '#admin') openAccess(); })
     .catch(function () { app.innerHTML = '<div class="fail"><h2>Content could not load</h2><p>Open this site through its web address (GitHub Pages or a local web server) so content.json can be read.</p></div>'; });
 })();
+
+window.addEventListener('hashchange', function () { if (location.hash === '#admin' && S) openAccess(); });

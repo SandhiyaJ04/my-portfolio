@@ -475,3 +475,5 @@ body.editing footer { padding-bottom: 8rem; }
 .adminbtn .ic { width: 1.05rem; height: 1.05rem; }
 .cert .plink { margin-top: 0; }
 @media (max-width: 520px) { .adminbtn span { display: none; } .adminbtn { width: 40px; padding: 0; justify-content: center; } }
+
+.flink { background: none; border: 0; padding: 0; color: var(--band-accent); font: inherit; cursor: pointer; text-decoration: underline; }
