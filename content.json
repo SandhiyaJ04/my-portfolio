@@ -1,12 +1,12 @@
 {
   "v": 3,
   "profile": {
+    "photo": "images/mx0j6mnts7zr.jpg",
     "name": "Sandhiya J",
     "role": "MCA Student, St. Joseph's College",
     "short": "MCA Student",
     "college": "St. Joseph's",
-    "photo": "",
-    "about": "I'm Sandhiya, a Master of Computer Applications student at St. Joseph's College (Autonomous), Tiruchirappalli, after completing my BCA at Holy Cross College (Autonomous).\n\nI like turning ideas into working software. I build web pages with HTML, CSS and JavaScript, store data in MySQL, and I'm learning the MERN stack. Alongside my studies I have published a research paper and served as an external examiner for Bharathidasan University's SUITS exam."
+    "about": "Motivated and aspiring Full Stack Developer currently pursuing a Master of Computer Applications (MCA) at St. Joseph’s College (Autonomous), Tiruchirappalli. Possess a foundation in HTML, CSS, SQL, C, and C++, with hands-on exposure to web development, software testing, and academic projects. Strong in communication, problem-solving, adaptability, and continuous learning, with a keen interest in developing innovative, user-focused software solutions."
   },
   "contact": {
     "email": "ap2sandhiya@gmail.com",
@@ -47,7 +47,7 @@
   ],
   "skills": [
     {
-      "title": "Front end",
+      "title": "Front-end Technologies",
       "desc": "Structure, style and behaviour for the web.",
       "icon": "code",
       "badge": "",
@@ -63,7 +63,8 @@
       "icon": "db",
       "badge": "",
       "chips": [
-        "MySQL"
+        "MySQL",
+        "MongoDB"
       ]
     },
     {
@@ -90,6 +91,16 @@
           "Node.js"
         ]
       ]
+    },
+    {
+      "title": "Tools and Platforms",
+      "desc": "",
+      "badge": "",
+      "icon": "layers",
+      "chips": [
+        "GITHUB",
+        "Visual Code"
+      ]
     }
   ],
   "certs": [
@@ -109,17 +120,52 @@
       "link": ""
     }
   ],
-  "publications": [],
+  "publications": [
+    {
+      "title": "NEXT GEN-AI FOR PREDICTIVE HOUSEHOLD FOOD WASTE REDUCTION  AND SUSTAINABLE CONSUMPTION",
+      "authors": "Sandhiya J,Dr. S. Britto Ramesh Kumar",
+      "venue": "Conference",
+      "year": "2026",
+      "summary": "Published a research paper exploring the use of Generative AI and predictive intelligence to minimize household food waste, optimize food consumption, and promote sustainable practices aligned with UN SDG 12.",
+      "link": "",
+      "pdf": "papers/NEXT-GEN-AI-FOR-PREDICTIVE-HOUSEHOLD-FOO-mx0jdd7z.pdf"
+    }
+  ],
   "langs": [
     "English",
     "Tamil"
   ],
-  "projects": [],
+  "projects": [
+    {
+      "title": "GreenCure",
+      "desc": "Built using HTML, CSS, and JavaScript, this web application serves as a digital resource for medicinal plant information. The platform includes details for 12 medicinal plants, covering:\n✅ Tamil Name, Common Name, and Scientific Name\n✅ Soil Type and Home-Growing Recommendations\n✅ Uses and Applications\n✅ Health Benefits\n✅ Side Effects and Precautions\n✅ Treatment Categories",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "link": "https://sandhiyaj04.github.io/Medicinal-Plant-Encyclopedia/",
+      "img": "images/mx0jlhqd1ays.jpg"
+    }
+  ],
   "beyond": [
     {
-      "title": "External examiner, SUITS exam",
-      "text": "Invited by Bharathidasan University to examine students as an external examiner.",
-      "photos": []
+      "title": "Appointed as External Examiner for Theory and Practical Examination",
+      "text": "Revisiting my school—not as a student, but as an invigilator—was truly a surreal experience.",
+      "photos": [
+        {
+          "src": "images/mx0jgj1jgit2.jpg",
+          "cap": ""
+        },
+        {
+          "src": "images/mx0jgjw2osqp.jpg",
+          "cap": ""
+        },
+        {
+          "src": "images/mx0jgk5imbyv.jpg",
+          "cap": ""
+        }
+      ]
     }
   ]
 }
