@@ -107,16 +107,31 @@
     {
       "org": "NPTEL",
       "title": "Soft Skill Development",
+      "file": "",
       "link": ""
     },
     {
       "org": "NPTEL",
       "title": "Design Thinking, a primer",
+      "file": "images/mx0k78eke2nf.png",
       "link": ""
     },
     {
       "org": "HCL",
       "title": "Data Analysis and Visualization",
+      "file": "papers/DAVcertificate-mx0k7nm3.pdf",
+      "link": ""
+    },
+    {
+      "org": "IBM SkillsBuild",
+      "title": "AI Fundamentals: Foundations for Understanding AI",
+      "file": "images/mx0kcu3659tp.jpg",
+      "link": ""
+    },
+    {
+      "org": "IBM SkillsBuild",
+      "title": "Lifelong Professional Skills",
+      "file": "images/mx0kd62bt6ru.jpg",
       "link": ""
     }
   ],
@@ -136,6 +151,17 @@
     "Tamil"
   ],
   "projects": [
+    {
+      "title": "Expiry Alert",
+      "desc": "Developed a web-based application that helps users track product expiry dates and receive timely reminders before products expire. Designed to reduce food and product waste by enabling efficient expiry monitoring and promoting responsible consumption.",
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript | GitHub Pages"
+      ],
+      "link": "https://sandhiyaj04.github.io/ExpiryAlert/",
+      "img": "images/mx0kg0sb0xax.png"
+    },
     {
       "title": "GreenCure",
       "desc": "Built using HTML, CSS, and JavaScript, this web application serves as a digital resource for medicinal plant information. The platform includes details for 12 medicinal plants, covering:\n✅ Tamil Name, Common Name, and Scientific Name\n✅ Soil Type and Home-Growing Recommendations\n✅ Uses and Applications\n✅ Health Benefits\n✅ Side Effects and Precautions\n✅ Treatment Categories",
